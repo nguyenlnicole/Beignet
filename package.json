@@ -1,0 +1,23 @@
+{
+  "name": "beignetrcd",
+  "version": "0.2.1",
+  "private": true,
+  "description": "Borderless Windows remote desktop over WebRTC",
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "signal": "node server/index.js",
+    "test": "node --test test/*.test.js",
+    "package": "node scripts/package.js"
+  },
+  "dependencies": {
+    "koffi": "3.3.2",
+    "ws": "8.22.0"
+  },
+  "devDependencies": {
+    "electron": "44.7.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

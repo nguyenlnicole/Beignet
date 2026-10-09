@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.log
+.smoke-profile/
+smoke-result.json
+preview.png

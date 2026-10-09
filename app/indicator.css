@@ -1,0 +1,9 @@
+:root { color-scheme: dark; font-family: 'Segoe UI', sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+main { padding: 4px; }
+button { display: flex; width: 100%; align-items: center; flex-direction: column; padding: 0; border: 0; background: transparent; color: white; font-family: inherit; cursor: pointer; text-shadow: 0 1px 2px #000, 0 0 3px #000, 1px 0 2px #000, -1px 0 2px #000; }
+button:focus-visible { outline: 1px dotted white; outline-offset: 2px; }
+img { display: block; object-fit: contain; }
+strong { display: block; margin-top: 3px; font-size: 12px; line-height: 16px; font-weight: 400; }
+span { display: block; margin-top: 2px; font-size: 11px; line-height: 15px; white-space: nowrap; }

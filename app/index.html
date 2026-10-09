@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' blob:; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-src 'none'">
+  <title>BeignetRCD</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="setup">
+    <header class="titlebar"><span class="brand"><img src="assets/logo.png" alt="">BeignetRCD <small>PREVIEW 0.2</small></span><nav><button id="minimize" aria-label="Minimize">−</button><button id="close" aria-label="Close">×</button></nav></header>
+    <main>
+      <div class="eyebrow"><span class="dot"></span> YOUR DESKTOP, WITHIN REACH</div>
+      <h1>One screen.<br><em>Anywhere you are.</em></h1>
+      <p class="intro">A direct connection to your Windows computer.<br>Just your desktop, your mouse, and your keyboard.</p>
+      <div class="tabs" role="tablist"><button id="hostTab" role="tab" aria-selected="true" class="selected">Share this computer</button><button id="viewerTab" role="tab" aria-selected="false">Connect to a computer</button></div>
+      <form id="form">
+        <label for="server">Signaling server</label>
+        <input id="server" type="url" placeholder="wss://your-server.example/signal" required spellcheck="false">
+        <p class="hint">Use the same server on both computers. Deployment instructions are included.</p>
+        <div id="joinCode" hidden><label for="code">Pairing code from the other computer</label><input id="code" autocomplete="off" spellcheck="false" placeholder="CL1.…"></div>
+        <details><summary>Connection settings</summary>
+          <div class="settings"><label for="ice">STUN / TURN servers (JSON)</label><textarea id="ice" rows="4" spellcheck="false">[{"urls":"stun:stun.cloudflare.com:3478"}]</textarea>
+          <p class="hint">For networks that block direct connections, add temporary TURN credentials from your provider. Never paste an account API key here.</p>
+          <label for="quality">Streaming quality</label><select id="quality"><option value="balanced">Balanced · up to 1080p / 60 fps / 8 Mbps</option><option value="responsive">Slower connection · up to 720p / 30 fps / 3 Mbps</option><option value="sharp">Sharper text · up to 1440p / 60 fps / 16 Mbps</option></select>
+          <label class="check"><input type="checkbox" id="relayOnly"> Force TURN relay (for connection testing)</label></div>
+        </details>
+        <label class="check"><input type="checkbox" id="audio" checked> Stream host system audio</label>
+        <label class="check"><input type="checkbox" id="clipboard" checked> Sync text clipboard while connected (up to 32 KB)</label>
+        <button type="submit" id="start" class="primary">Start sharing <span>↗</span></button>
+      </form>
+      <section id="session" hidden>
+        <p id="sessionLabel">Waiting for your other computer</p>
+        <div id="shareCode"><label for="generatedCode">Private pairing code · valid for 31 days</label><div class="copyrow"><input id="generatedCode" readonly><button id="copy">Copy</button></div><p id="codeExpiry" class="hint"></p><p class="hint">Keep this code private. It grants access whenever sharing is active. Disconnecting does not change it.</p><button id="revoke" class="secondary" type="button">Revoke code</button></div>
+        <button id="stop" class="secondary">Stop session</button>
+      </section>
+      <p id="status" role="status" aria-live="polite">Ready when you are.</p>
+      <footer><span>Lock host: Ctrl + Alt + L · local unlock required</span><span>Exit: Ctrl + Esc, twice</span></footer>
+    </main>
+  </section>
+  <section id="desktop" hidden><video id="video" autoplay playsinline tabindex="0"></video></section>
+  <script src="clipboard-sync.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
+
