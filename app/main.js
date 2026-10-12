@@ -69,7 +69,21 @@ app.whenReady().then(async () => {
   win.removeMenu();
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
-  session.defaultSession.setPermissionRequestHandler((wc, permission, callback) => callback(wc === win.webContents && permission === 'display-capture' && state?.role === 'host'));
+  session.defaultSession.setPermissionRequestHandler(
+  (wc, permission, callback, details) => {
+    const screenCapture =
+      permission === 'display-capture' ||
+      (permission === 'media' &&
+        Array.isArray(details?.mediaTypes) &&
+        details.mediaTypes.length === 0);
+
+    callback(
+      wc === win.webContents &&
+      state?.role === 'host' &&
+      screenCapture
+    );
+  }
+);
   session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
     try {
       if (request.frame !== win.webContents.mainFrame || state?.role !== 'host') return callback({});
