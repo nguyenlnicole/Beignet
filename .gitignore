@@ -5,3 +5,12 @@ dist/
 .smoke-profile/
 smoke-result.json
 preview.png
+
+Beignet-access.txt
+Private-TURN/
+Beignet-TURN/
+BeignetRCD-Complete/
+BeignetRCD-*/
+*.exe
+*.zip
+checkprofile/

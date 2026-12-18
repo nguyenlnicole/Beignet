@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: beignetrcd-signal
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: "0.0.0.0"

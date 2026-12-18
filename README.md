@@ -1,3 +1,16 @@
+# BeignetRCD Windows downloads
+
+**[Controlled PC — download the EXE](https://github.com/nguyenlnicole/Beignet/releases/download/v1.0.1-preview.1/BeignetRCD-Controlled-PC.exe)** · For the person sharing their screen. Open the app and select **Start sharing**. Give the code privately to the person you trust.
+
+**[Remote Controller — download the ZIP](https://github.com/nguyenlnicole/Beignet/releases/download/v1.0.1-preview.1/BeignetRCD-Remote-Controller.zip)** · For the person controlling the other computer. Extract all files, run BeignetRCD.exe, enter the code and select **Connect**.
+
+[All preview downloads](https://github.com/nguyenlnicole/Beignet/releases/tag/v1.0.1-preview.1) require repository access. Windows x64 only. The preview is unsigned and two-PC operation remains unverified. Respect Windows security warnings. Stop sharing and revoke the code when finished.
+
+Both builds default to the Render signaling service. TURN credentials require manual setup. Keep secrets and access files outside Git. See [build notes](VALIDATION.md).
+
+---
+
+
 # BeignetRCD — Windows preview
 
 A JavaScript remote desktop app for 64-bit Windows 10/11, including Windows Home. Electron captures the primary monitor; WebRTC carries video and mouse/keyboard input. It does not use Microsoft Remote Desktop.
@@ -21,7 +34,7 @@ Read `VALIDATION.md` for the checks performed and the environment restriction th
 
 Extract **the entire BeignetRCD Windows ZIP** on both PCs. Run `BeignetRCD.exe` inside its extracted folder. Keep its DLLs and `resources` folder beside it. No Node.js installation is needed for the packaged app.
 
-Before connecting across countries, deploy the included signaling server and obtain temporary TURN credentials if your networks need relay connectivity. No service has been deployed or purchased by this project.
+Before connecting across countries, deploy the included signaling server and obtain temporary TURN credentials if your networks need relay connectivity. The preview uses the Render signaling service.
 
 1. On the PC being controlled, choose **Share this computer**.
 2. Enter your signaling address, such as `wss://desk.your-domain.example/signal`.
@@ -104,3 +117,4 @@ Windows input restrictions: [Microsoft SendInput documentation](https://learn.mi
 ## Checks
 
 `npm test` covers authenticated signaling, persistent code expiry, reconnects, clipboard logic, exit gestures, input packet layouts, WebSocket pairing, renderer lifecycle with mocks, and indicator disconnect behavior with mocks. Run `Run-Local-Checks.cmd` in the Windows package for interactive local diagnostics, including screen/audio capture, WebRTC, secure storage, and typing a fixed test phrase into the diagnostic window. These diagnostics have not run successfully in this managed environment. Cross-country testing requires the deployed server and your two PCs.
+
