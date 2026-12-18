@@ -8,7 +8,7 @@ Open the EXE and select **Start sharing**. Send the code privately to your trust
 
 ## Computer doing the controlling
 
-[Download BeignetRCD-Remote-Controller.zip](https://github.com/nguyenlnicole/Beignet/releases/download/v1.0.1-preview.1/BeignetRCD-Remote-Controller.zip)
+[Download BeignetRCD-Remote-Controller-video-fix.zip](https://github.com/nguyenlnicole/Beignet/releases/download/v1.0.1-preview.1/BeignetRCD-Remote-Controller-video-fix.zip)
 
 Extract all files. Open BeignetRCD.exe, enter the code and select **Connect**.
 
