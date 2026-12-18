@@ -1,9 +1,47 @@
 'use strict';
 const http = require('node:http');
 const { WebSocketServer, WebSocket } = require('ws');
+'use strict';
+const {validateIce}=require('../app/security');
+async function issueRelay(id,secret,request=fetch){
+  if(!/^[a-zA-Z0-9_-]+$/.test(id)||!secret) throw Error('Missing TURN key ID or secret');
+  const res=await request('https://rtc.live.cloudflare.com/v1/turn/keys/'+id+'/credentials/generate-ice-servers',{
+    method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),
+    headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},
+    body:JSON.stringify({ttl:14400})
+  });
+  if(!res.ok) throw Error('TURN provider returned HTTP '+res.status);
+  const list=validateIce((await res.json()).iceServers);
+  if(!list.some(s=>s.username&&s.credential&&s.urls.some(u=>/^turns?:/.test(u)))) throw Error('Missing authenticated relay');
+  return list;
+}
+
 function createSignalServer({ host = '127.0.0.1', port = 8080, maxConnections = 200 } = {}) {
   const rooms = new Map();
+
+  let cached, pending, nextTry=0;
+  async function relay(req,res) {
+    res.setHeader('Cache-Control','no-store');
+    res.setHeader('Content-Type','application/json');
+    const auth=req.headers.authorization||'';
+    if(req.method!=='POST'||require('node:crypto').createHash('sha256').update(auth).digest('hex')!=='ab0e7f8a4c97c5d23ddafd83850360d9c4c62f4a806982b2b3b060c7a4edc548'){
+      res.writeHead(403);res.end('{}');return;
+    }
+    try{
+      if(!cached||cached.until<Date.now()){
+        if(!pending){
+          if(Date.now()<nextTry)throw Error();
+          nextTry=Date.now()+30000;
+          pending=issueRelay(process.env.TURN_KEY_ID,process.env.TURN_KEY_SECRET)
+            .then(list=>{cached={until:Date.now()+600000,list};}).finally(()=>{pending=null;});
+        }
+        await pending;
+      }
+      res.end(JSON.stringify(cached.list));
+    }catch{res.writeHead(503);res.end('{}');}
+  }
   const server = http.createServer((req, res) => {
+    if(req.url==='/relay')return relay(req,res);
     res.writeHead(req.url === '/health' ? 200 : 404, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
     res.end(req.url === '/health' ? 'BeignetRCD signaling OK\n' : 'Not found\n');
   });
@@ -68,3 +106,4 @@ if (require.main === module) {
   instance.server.on('error', e => { console.error(e.message); process.exitCode = 1; });
 }
 module.exports = { createSignalServer };
+
