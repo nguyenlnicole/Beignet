@@ -5,7 +5,7 @@ let pendingIce=[],pendingEvents=[],eventQueue=Promise.resolve(),heartbeat,deadli
 let clipChannel,clipSync,clipTimer,peerClipboard=false;
 const profiles={balanced:{width:1920,height:1080,fps:60,bitrate:8000000},responsive:{width:1280,height:720,fps:30,bitrate:3000000},sharp:{width:2560,height:1440,fps:60,bitrate:16000000}};
 const status=(message,error=false)=>{$('status').textContent=message;$('status').classList.toggle('error',error);};
-try{$('server').value=localStorage.getItem('server')||'';}catch{}
+try{$('server').value='wss://beignetrcd-signal.onrender.com/signal';}catch{}
 function choose(value){
   if(active||starting)return;role=value;
   for(const name of ['host','viewer']){$(name+'Tab').classList.toggle('selected',role===name);$(name+'Tab').setAttribute('aria-selected',String(role===name));}
@@ -13,7 +13,7 @@ function choose(value){
   $('start').innerHTML=role==='host'?'Start sharing <span>↗</span>':'Connect <span>↗</span>';
 }
 $('hostTab').onclick=()=>choose('host');$('viewerTab').onclick=()=>choose('viewer');
-$('minimize').onclick=()=>window.desk.window('minimize');$('close').onclick=()=>window.desk.window('close');
+$('minimize').onclick=()=>window.desk.window('minimize');choose('viewer');$('close').onclick=()=>window.desk.window('close');
 $('stop').onclick=()=>window.desk.stop();$('copy').onclick=async()=>{await window.desk.copy();status('Pairing code copied.');};
 $('revoke').onclick=()=>window.desk.revoke().catch(error=>status(error.message,true));
 const current=(token,connection)=>active&&peerToken===token&&pc===connection;
@@ -179,3 +179,4 @@ $('video').onpointerup=event=>{event.preventDefault();send({type:'button',button
 $('video').onpointercancel=()=>send({type:'release'});$('video').oncontextmenu=event=>event.preventDefault();
 $('video').addEventListener('wheel',event=>{event.preventDefault();send({type:'wheel',delta:-Math.sign(event.deltaY)*120});},{passive:false});
 window.addEventListener('blur',()=>send({type:'release'}));window.addEventListener('beforeunload',()=>send({type:'release'}));
+
