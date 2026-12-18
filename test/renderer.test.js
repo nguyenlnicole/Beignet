@@ -13,7 +13,7 @@ function harness(){
     async createOffer(){return {type:'offer',sdp:'fake-offer'};}async createAnswer(){return {type:'answer',sdp:'fake-answer'};}
     async setLocalDescription(d){this.localDescription=d;}async setRemoteDescription(d){this.remoteDescription=d;}async addIceCandidate(){}close(){this.closed=true;}
   }
-  const context=vm.createContext({document:{getElementById:element,body:{classList:{add(){},remove(){}}}},navigator:{mediaDevices:{getDisplayMedia:async r=>{captures++;requests.push(r);return stream;}}},RTCPeerConnection:Peer,MediaStream:class{},TextEncoder,Date,JSON,Error,Promise,console,
+  const context=vm.createContext({document:{getElementById:element,body:{classList:{add(){},remove(){}}}},navigator:{mediaDevices:{getDisplayMedia:async r=>{captures++;requests.push(r);return stream;}}},RTCPeerConnection:Peer,MediaStream:class{constructor(){this.tracks=[];}addTrack(t){this.tracks.push(t);}},TextEncoder,Date,JSON,Error,Promise,console,
     setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},cancelAnimationFrame(){},requestAnimationFrame:()=>1,localStorage:{getItem:()=>'',setItem(){}},
     window:{addEventListener(){},confirm:()=>false,desk:{events:fn=>{handler=fn;},start:async()=>({code:'CL1.test',iceServers:[],expiresAt:Date.now()+10000}),signal:async(token,data)=>signals.push({token,data}),connected:async()=>true,stop:async()=>{},peerFailed:async()=>{},window(){},copy:async()=>{},revoke:async()=>{}}}});
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../app/clipboard-sync.js'),'utf8'),context);
@@ -29,5 +29,18 @@ test('Host renderer keeps one capture across reconnects, includes audio, and ign
   assert.equal(h.captures(),1);assert.equal(h.connections[1].tracks.length,2);
   await h.event({type:'signal',payload:{token:'first',data:{description:{type:'answer',sdp:'stale'}}}});assert.equal(h.connections[1].remoteDescription,undefined);
   await h.event({type:'ended',payload:'Stopped'});assert.equal(h.video.stopped,true);assert.equal(h.audio.stopped,true);
+});
+
+test('Viewer waits for video and keeps audio and video in one stream',async()=>{
+ const h=harness();h.element('viewerTab').onclick();await h.start();
+ await h.event({type:'ready',payload:{token:'p'}});
+ const c=h.connections[0],v=h.element('video');c.connectionState='connected';
+ c.ondatachannel({channel:{label:'control',readyState:'open'}});
+ assert.match(h.element('sessionLabel').textContent,/first screen/);
+ c.ontrack({track:h.video});const media=v.srcObject;c.ontrack({track:h.audio});
+ assert.equal(v.srcObject,media);assert.equal(media.tracks.length,2);
+ v.onplaying();assert.equal(h.element('setup').hidden,false);
+ v.videoWidth=1280;v.videoHeight=720;v.onplaying();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(h.element('setup').hidden,true);assert.equal(h.element('desktop').hidden,false);
 });
 
