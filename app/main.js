@@ -145,7 +145,7 @@ app.whenReady().then(async () => {
       finally { current.connecting = false; }
     } else current.connecting = false;
     state.connected = true; state.lastInput = Date.now();
-    if (state.role === 'viewer') { win.setSkipTaskbar(true); win.setFullScreen(true); registerExit(); }
+    if (state.role === 'viewer') { if(win.isMinimized()) win.restore(); win.setSkipTaskbar(false); win.show(); win.setFullScreen(true); win.focus(); registerExit(); }
     else {
       win.minimize();
       watchdog = setInterval(() => {
@@ -220,3 +220,4 @@ app.whenReady().then(async () => {
 }).catch(error => { console.error(error); app.exit(1); });
 app.on('window-all-closed', () => app.quit());
 app.on('will-quit', () => { if (native) native.release(); globalShortcut.unregisterAll(); });
+
