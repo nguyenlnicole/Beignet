@@ -22,7 +22,7 @@ function harness(){
   return {context,element,connections,signals,requests,video,audio,captures:()=>captures,start:()=>element('form').onsubmit({preventDefault(){}}),event:async e=>{handler(e);await vm.runInContext('eventQueue',context);}};
 }
 test('Host renderer keeps one capture across reconnects, includes audio, and ignores stale signals',async()=>{
-  const h=harness();await h.start();assert.equal(h.captures(),1);assert.equal(h.requests[0].audio.echoCancellation,false);
+  const h=harness();h.element('hostTab').onclick();await h.start();assert.equal(h.captures(),1);assert.equal(h.requests[0].audio.echoCancellation,false);
   await h.event({type:'ready',payload:{token:'first'}});assert.equal(h.connections[0].tracks.length,2);assert.deepEqual(h.connections[0].channels.map(c=>c.label),['control','pointer','clipboard']);
   await h.event({type:'reset-peer'});assert.equal(h.connections[0].closed,true);assert.equal(h.video.stopped,undefined);
   await h.event({type:'waiting',payload:'Ready'});await h.event({type:'ready',payload:{token:'second'}});
@@ -30,3 +30,4 @@ test('Host renderer keeps one capture across reconnects, includes audio, and ign
   await h.event({type:'signal',payload:{token:'first',data:{description:{type:'answer',sdp:'stale'}}}});assert.equal(h.connections[1].remoteDescription,undefined);
   await h.event({type:'ended',payload:'Stopped'});assert.equal(h.video.stopped,true);assert.equal(h.audio.stopped,true);
 });
+
