@@ -10,7 +10,7 @@ function choose(value){
   if(active||starting)return;role=value;
   for(const name of ['host','viewer']){$(name+'Tab').classList.toggle('selected',role===name);$(name+'Tab').setAttribute('aria-selected',String(role===name));}
   $('joinCode').hidden=role!=='viewer';$('code').required=role==='viewer';
-  $('start').innerHTML=role==='host'?'Start sharing <span>↗</span>':'Connect <span>↗</span>';
+  $('start').innerHTML=role==='host'?'Start sharing <span>?</span>':'Connect <span>?</span>';
 }
 $('hostTab').onclick=()=>choose('host');$('viewerTab').onclick=()=>choose('viewer');
 $('minimize').onclick=()=>window.desk.window('minimize');choose('viewer');$('close').onclick=()=>window.desk.window('close');
@@ -39,11 +39,22 @@ function cleanup(message){
 async function fail(error){await window.desk.stop();cleanup(error?.message||String(error));status(error?.message||String(error),true);}
 async function establish(token,connection){
   if(!current(token,connection)||connected||connection.connectionState!=='connected'||controls?.readyState!=='open')return;
+  if(role==='viewer'&&!connection.hasPicture){
+    $('sessionLabel').textContent='Waiting for the first screen image';
+    status('The control channel is open. Waiting for video from the sharing computer.');
+    if(!connection.frameTimeout) {
+      clearTimeout(deadline);
+      deadline=connection.frameTimeout=setTimeout(()=>{
+        if(current(token,connection)&&!connection.hasPicture)peerFailed('No desktop video arrived within 8 seconds. Restart sharing with system audio off.',token);
+      },8000);
+    }
+    return;
+  }
   connected=true;clearTimeout(deadline);
-  const accepted=await window.desk.connected(token);if(!accepted||!current(token,connection))return;
+  const accepted=await window.desk.connected(token);if(!current(token,connection))return; if(!accepted){connected=false;peerFailed('Could not open the session window.',token);return;}
   beginClipboard(token,connection);
   if(role==='viewer'){$('setup').hidden=true;$('desktop').hidden=false;document.body.classList.add('viewing');$('video').focus();heartbeat=setInterval(()=>send({type:'ping'}),500);}
-  else{$('sessionLabel').textContent='Connected · sharing your primary display';status('Stop session pauses access. Revoke code permanently cancels this pairing code.');}
+  else{$('sessionLabel').textContent='Connected � sharing your primary display';status('Stop session pauses access. Revoke code permanently cancels this pairing code.');}
 }
 function beginClipboard(token,connection){
   if(clipSync||!connected||!current(token,connection)||!connectionConfig.clipboard||!peerClipboard||clipChannel?.readyState!=='open')return;
@@ -92,7 +103,29 @@ async function createPeer(token){
     else if(connection.connectionState==='failed')peerFailed('The connection failed. Check TURN settings.',token);
     else if(connection.connectionState==='disconnected'){send({type:'release'});clearTimeout(disconnectTimer);disconnectTimer=setTimeout(()=>peerFailed('Connection lost.',token),8000);}
   };
-  connection.ontrack=event=>{if(current(token,connection)){$('video').srcObject=event.streams[0]||new MediaStream([event.track]);$('video').play().catch(()=>{});}};
+  connection.ontrack=event=>{
+    if(!current(token,connection)||role!=='viewer')return;
+    const video=$('video');
+    if(!connection.remoteMedia){
+      const media=connection.remoteMedia=new MediaStream();
+      video.onplaying=()=>{
+        if(!current(token,connection)||video.srcObject!==media||!video.videoWidth||!video.videoHeight)return;
+        connection.hasPicture=true;
+        establish(token,connection).catch(error=>peerFailed(error,token));
+      };
+      video.onresize=()=>{if(!video.paused&&video.readyState>=2)video.onplaying();};
+      video.srcObject=media;
+    }
+    connection.remoteMedia.addTrack(event.track);
+    if(event.track.kind==='video'){
+      event.track.onended=()=>{if(current(token,connection))peerFailed('The remote screen track ended.',token);};
+      video.play().catch(async()=>{
+        if(!current(token,connection))return;
+        video.muted=true;
+        try{await video.play();}catch{if(current(token,connection))peerFailed('Windows could not play the remote screen.',token);}
+      });
+    }
+  };
   connection.ondatachannel=event=>wireChannel(event.channel,token,connection);
   if(role==='host'){
     const track=stream?.getVideoTracks()[0];if(!track||track.readyState!=='live')throw Error('Screen sharing is no longer available.');
@@ -120,7 +153,7 @@ async function handleEvent({type,payload}){
   if(!active)return;
   if(type==='ready'){
     const token=payload.token,connection=await createPeer(token);if(!connection||!current(token,connection))return;
-    status('Establishing the encrypted connection…');deadline=setTimeout(()=>peerFailed('Connection timed out. Check TURN settings on both computers.',token),45000);
+    status('Establishing the encrypted connection.');deadline=setTimeout(()=>peerFailed('Connection timed out. Check TURN settings on both computers.',token),45000);
     if(role==='host'){
       const offer=await connection.createOffer();if(!current(token,connection))return;
       await connection.setLocalDescription(offer);if(!current(token,connection))return;
@@ -147,7 +180,7 @@ async function handleEvent({type,payload}){
 function enqueue(event){eventQueue=eventQueue.then(()=>handleEvent(event)).catch(error=>peerFailed(error));}
 window.desk.events(event=>{if(starting&&event.type!=='ended')pendingEvents.push(event);else enqueue(event);});
 $('form').onsubmit=async event=>{
-  event.preventDefault();if(active||starting)return;starting=true;$('start').disabled=true;status('Connecting to the signaling server…');const generation=++sessionGeneration;
+  event.preventDefault();if(active||starting)return;starting=true;$('start').disabled=true;status('Connecting to the signaling server.');const generation=++sessionGeneration;
   try{
     const config=await window.desk.start({role,server:$('server').value.trim(),code:$('code').value,ice:$('ice').value,audio:$('audio').checked,clipboard:$('clipboard').checked});
     if(generation!==sessionGeneration)return;active=true;
@@ -163,7 +196,7 @@ $('form').onsubmit=async event=>{
     }
     $('form').hidden=true;$('session').hidden=false;$('shareCode').hidden=role!=='host';
     $('sessionLabel').textContent=role==='host'?'Waiting for your other computer':'Connecting to your computer';
-    status(role==='host'?'Sharing is ready. This pairing code is valid for 31 days from creation.':'Preparing the connection…');
+    status(role==='host'?'Sharing is ready. This pairing code is valid for 31 days from creation.':'Preparing the connection.');
     starting=false;const events=pendingEvents;pendingEvents=[];events.forEach(enqueue);
   }catch(error){starting=false;await fail(error);}
 };
@@ -179,4 +212,5 @@ $('video').onpointerup=event=>{event.preventDefault();send({type:'button',button
 $('video').onpointercancel=()=>send({type:'release'});$('video').oncontextmenu=event=>event.preventDefault();
 $('video').addEventListener('wheel',event=>{event.preventDefault();send({type:'wheel',delta:-Math.sign(event.deltaY)*120});},{passive:false});
 window.addEventListener('blur',()=>send({type:'release'}));window.addEventListener('beforeunload',()=>send({type:'release'}));
+
 
