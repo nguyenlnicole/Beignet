@@ -2,7 +2,7 @@
 
 **[Controlled PC — download the EXE](https://github.com/nguyenlnicole/Beignet/releases/download/v1.0.1-preview.1/BeignetRCD-Controlled-PC.exe)** · For the person sharing their screen. Open the app and select **Start sharing**. Give the code privately to the person you trust.
 
-**[Remote Controller — download the ZIP](https://github.com/nguyenlnicole/Beignet/releases/download/v1.0.1-preview.1/BeignetRCD-Remote-Controller.zip)** · For the person controlling the other computer. Extract all files, run BeignetRCD.exe, enter the code and select **Connect**.
+**[Remote Controller — download the ZIP](https://github.com/nguyenlnicole/Beignet/releases/download/v1.0.1-preview.1/BeignetRCD-Remote-Controller-video-fix.zip)** · For the person controlling the other computer. Extract all files, run BeignetRCD.exe, enter the code and select **Connect**.
 
 [All preview downloads](https://github.com/nguyenlnicole/Beignet/releases/tag/v1.0.1-preview.1) require repository access. Windows x64 only. The preview is unsigned and two-PC operation remains unverified. Respect Windows security warnings. Stop sharing and revoke the code when finished.
 
